@@ -1,0 +1,6 @@
+LIBRARY xinput1_3
+EXPORTS
+    XInputGetState=_PatchGetState@8 @2
+    XInputSetState=_PatchSetState@8 @3
+    XInputGetCapabilities=_PatchGetCapabilities@12 @4
+    DualSenseGetPhysicalState=_PatchGetPhysicalState@4 @101

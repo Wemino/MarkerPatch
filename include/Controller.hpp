@@ -4,10 +4,14 @@
 #include <Windows.h>
 #include <Xinput.h>
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cmath>
 #include <fstream>
 #include <string>
+#include "../weapon-feedback.h"
+#include "../damage-feedback.h"
+#include "FootstepAudio.hpp"
 
 namespace ControllerHelper
 {
@@ -133,6 +137,102 @@ namespace ControllerHelper
 
 	inline SDL_Gamepad* s_pGamepad = nullptr;
 	inline GamepadCapabilities s_capabilities;
+	inline bool s_dualSense = false;
+	inline WeaponFeedbackState s_weaponFeedback;
+	inline ULONGLONG s_selectionUntil = 0;
+	inline std::atomic<ULONGLONG> s_gameVibration{0};
+	inline std::atomic<ULONGLONG> s_playerDamage{0};
+	inline std::atomic<ULONGLONG> s_playerFootstep{0};
+
+	inline std::atomic<bool> s_feedbackRumbling{false};
+	inline DWORD s_feedbackRumbleUpdated = 0;
+	inline decltype(sdl_trigger_effect(false, {}, false)) s_previousTriggerEffect{};
+
+	inline void RecordDamage(DamageFeedback type, float amount)
+	{
+		if (!(amount > 0)) return;
+		DWORD foregroundProcess = 0;
+		GetWindowThreadProcessId(GetForegroundWindow(), &foregroundProcess);
+		if (foregroundProcess != GetCurrentProcessId()) return;
+		const auto strength = BYTE(std::clamp(92.0f + amount * 3.0f, 92.0f, 255.0f));
+		FootstepCapture::lastImpact.store(GetTickCount());
+		s_playerDamage.store((ULONGLONG(GetTickCount()) << 32) |
+			(ULONGLONG(strength) << 8) | BYTE(type));
+	}
+
+	inline void RecordFootstep(Footstep action)
+	{
+		const auto now = GetTickCount();
+		if (action != Footstep::Stomp)
+		{
+			FootstepCapture::gait.store((ULONGLONG(now) << 32) | BYTE(action));
+			return;
+		}
+		const auto previous = s_playerFootstep.load();
+		const auto age = now - DWORD(previous >> 32);
+		if (static_cast<Footstep>(BYTE(previous)) == Footstep::Stomp && age < 190) return;
+		FootstepCapture::lastImpact.store(now);
+		s_playerFootstep.store((ULONGLONG(now) << 32) | BYTE(action));
+	}
+
+	inline void UpdateRumbleFeedback(DWORD now)
+	{
+		const auto event = s_playerDamage.load();
+		const auto damage = damage_vibration(static_cast<DamageFeedback>(BYTE(event)),
+			now - DWORD(event >> 32), BYTE(event >> 8));
+		const auto step = s_playerFootstep.load();
+		const auto audio = FootstepCapture::latest.load();
+		const auto foot = footstep_vibration(static_cast<Footstep>(BYTE(step)),
+			audio && now - DWORD(audio >> 32) < 65 ?
+			FootstepAudio{BYTE(audio), BYTE(audio >> 8)} : FootstepAudio{},
+			now - DWORD(step >> 32));
+		const bool playing = damage.wLeftMotorSpeed || damage.wRightMotorSpeed ||
+			foot.wLeftMotorSpeed || foot.wRightMotorSpeed;
+		if (playing && s_feedbackRumbling && now - s_feedbackRumbleUpdated < 12) return;
+		if (playing || s_feedbackRumbling)
+		{
+			SDL_RumbleGamepad(s_pGamepad, std::max(damage.wLeftMotorSpeed, foot.wLeftMotorSpeed),
+				std::max(damage.wRightMotorSpeed, foot.wRightMotorSpeed), 50);
+			s_feedbackRumbleUpdated = now;
+		}
+		s_feedbackRumbling = playing;
+	}
+
+	inline void UpdateTriggerFeedback(const XINPUT_GAMEPAD& pad, bool active)
+	{
+		if (!s_dualSense) return;
+
+		const ULONGLONG now = GetTickCount64();
+		const auto& settings = WeaponFeedback::from_game_directory();
+		const WORD directions = pad.wButtons & 0x000F;
+		if (!active)
+		{
+			s_selectionUntil = 0;
+			s_gameVibration.store(0);
+			s_playerDamage.store(0);
+			s_playerFootstep.store(0);
+			FootstepCapture::gait.store(0);
+		}
+		else if (settings.manualSlots && s_weaponFeedback.wasActive &&
+			(directions & ~s_weaponFeedback.previousDirections))
+			s_selectionUntil = now + 130;
+
+		const auto gameVibration = s_gameVibration.load();
+		XINPUT_VIBRATION vibration{};
+		// SDL plays each vibration request for 100 ms.
+		if (DWORD(now) - DWORD(gameVibration >> 32) < 100)
+			vibration = {WORD(gameVibration), WORD(gameVibration >> 16)};
+		FootstepCapture::speakerEnabled.store(active &&
+			SDL_GetGamepadConnectionState(s_pGamepad) != SDL_JOYSTICK_CONNECTION_WIRELESS);
+		UpdateRumbleFeedback(DWORD(now));
+		s_weaponFeedback.select(settings, pad, active, weapon_keys_down(settings, active));
+		const DWORD weaponId = active && settings.gameWeapon && !settings.disabled ? equipped_weapon_id() : 0;
+		const auto payload = sdl_trigger_effect(
+			s_weaponFeedback.report(settings, active, vibration, pad, now < s_selectionUntil, weaponId));
+		if (payload != s_previousTriggerEffect &&
+			SDL_SendGamepadEffect(s_pGamepad, payload.data(), static_cast<int>(payload.size())))
+			s_previousTriggerEffect = payload;
+	}
 
 	inline GyroState s_gyroState;
 	inline GyroConfig s_gyroConfig;
@@ -313,6 +413,8 @@ namespace ControllerHelper
 		if (!pGamepad)
 			return;
 
+		s_dualSense = SDL_GetRealGamepadType(pGamepad) == SDL_GAMEPAD_TYPE_PS5 &&
+			SDL_GetGamepadVendor(pGamepad) == 0x054C;
 		s_capabilities.style = DetectGamepadStyle(pGamepad);
 		s_capabilities.hasTouchpad = SDL_GetNumGamepadTouchpads(pGamepad) > 0;
 		s_capabilities.hasGyro = SDL_GamepadHasSensor(pGamepad, SDL_SENSOR_GYRO);
@@ -349,6 +451,16 @@ namespace ControllerHelper
 	inline void ResetControllerState()
 	{
 		s_capabilities = GamepadCapabilities();
+		s_dualSense = false;
+		FootstepCapture::speakerEnabled.store(false);
+		s_weaponFeedback = {};
+		s_selectionUntil = 0;
+		s_gameVibration.store(0);
+		s_playerDamage.store(0);
+		s_playerFootstep.store(0);
+		FootstepCapture::gait.store(0);
+		s_feedbackRumbling = false;
+		s_previousTriggerEffect = {};
 		s_gyroState = GyroState();
 		s_gyroProcessing = GyroProcessingState();
 		s_gyroOffset = GyroAutoOffset();
@@ -372,9 +484,10 @@ namespace ControllerHelper
 
 	inline bool InitializeSDLGamepad()
 	{
+		SDL_SetHint(SDL_HINT_JOYSTICK_ENHANCED_REPORTS, "auto");
 		if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
 		{
-			SDL_Quit();
+			SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
 			return false;
 		}
 
@@ -404,6 +517,8 @@ namespace ControllerHelper
 	{
 		if (s_pGamepad)
 		{
+			XINPUT_GAMEPAD idle{};
+			UpdateTriggerFeedback(idle, false);
 			SDL_CloseGamepad(s_pGamepad);
 			s_pGamepad = nullptr;
 		}
@@ -411,7 +526,7 @@ namespace ControllerHelper
 		ResetControllerState();
 		s_frameTiming = FrameTiming();
 
-		SDL_Quit();
+		SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
 	}
 
 	// ==========================================================
@@ -1283,6 +1398,11 @@ namespace ControllerHelper
 		pState->Gamepad.sThumbRX = SDL_GetGamepadAxis(s_pGamepad, SDL_GAMEPAD_AXIS_RIGHTX);
 		pState->Gamepad.sThumbRY = SafeNegate(SDL_GetGamepadAxis(s_pGamepad, SDL_GAMEPAD_AXIS_RIGHTY));
 
+		DWORD foregroundProcess = 0;
+		GetWindowThreadProcessId(GetForegroundWindow(), &foregroundProcess);
+		const bool active = foregroundProcess == GetCurrentProcessId();
+		UpdateTriggerFeedback(pState->Gamepad, active);
+
 		return ERROR_SUCCESS;
 	}
 
@@ -1302,7 +1422,24 @@ namespace ControllerHelper
 			return ERROR_SUCCESS;
 		}
 
-		SDL_RumbleGamepad(s_pGamepad, pVibration->wLeftMotorSpeed, pVibration->wRightMotorSpeed, 100);
+		if (!s_dualSense)
+		{
+			SDL_RumbleGamepad(s_pGamepad, pVibration->wLeftMotorSpeed, pVibration->wRightMotorSpeed, 100);
+			return ERROR_SUCCESS;
+		}
+		DWORD foregroundProcess = 0;
+		GetWindowThreadProcessId(GetForegroundWindow(), &foregroundProcess);
+		if (foregroundProcess == GetCurrentProcessId())
+		{
+			s_gameVibration.store((ULONGLONG(GetTickCount()) << 32) |
+				(ULONGLONG(pVibration->wRightMotorSpeed) << 16) | pVibration->wLeftMotorSpeed);
+			const auto gait = FootstepCapture::gait.load();
+			const bool walking = BYTE(gait) != 0 && GetTickCount() - DWORD(gait >> 32) < 250;
+			const auto impact = FootstepCapture::lastImpact.load();
+			const bool customImpact = impact && GetTickCount() - impact < 360;
+			if (!FootstepCapture::eventRumble || (!walking && !customImpact))
+				SDL_RumbleGamepad(s_pGamepad, pVibration->wLeftMotorSpeed, pVibration->wRightMotorSpeed, 100);
+		}
 
 		return ERROR_SUCCESS;
 	}

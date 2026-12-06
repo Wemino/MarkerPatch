@@ -426,3 +426,8 @@ All features can be customized via the `MarkerPatch.ini` file. Each setting incl
 - [mINI](https://github.com/metayeti/mINI) for INI file handling.  
 - [SMAA](https://github.com/iryoku/smaa) for the SMAA anti-aliasing.  
 - [CRASHARKI](https://github.com/CRASHARKI) for the logo.
+
+
+## DualSense adaptive triggers (Windows USB)
+
+Build with build-dualsense.cmd. Copy the resulting dinput8.dll and xinput1_3.dll from release/ next to deadspace2.exe. Enable UseSDLControllerInput=1 under [Input] in MarkerPatch.ini and enable in-game vibration. Disable Steam Input for this title when using the SDL path. The optional ds2-dualsense.ini belongs next to the executable.

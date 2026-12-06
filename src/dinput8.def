@@ -1,5 +1,6 @@
 LIBRARY "DINPUT8"
 EXPORTS
+	MarkerPatchUsesSDLFeedback = _MarkerPatchUsesSDLFeedback@0
 	DirectInput8Create = Hook_DirectInput8Create
 	DllCanUnloadNow = Hook_DllCanUnloadNow PRIVATE
 	DllGetClassObject = Hook_DllGetClassObject PRIVATE

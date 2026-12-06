@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "../Globals.cpp"
 
@@ -68,7 +68,7 @@ static void ReadConfig()
 
 	// Input
 	RawMouseInput = IniHelper::ReadInteger("Input", "RawMouseInput", 1) == 1;
-	UseSDLControllerInput = IniHelper::ReadInteger("Input", "UseSDLControllerInput", 1) == 1;
+	UseSDLControllerInput = MarkerPatchUsesSDLFeedback();
 	BlockDirectInputDevices = IniHelper::ReadInteger("Input", "BlockDirectInputDevices", 1) == 1;
 	DisableKeyboardHook = IniHelper::ReadInteger("Input", "DisableKeyboardHook", 1) == 1;
 	ExtraMouseButtonBinding = IniHelper::ReadInteger("Input", "ExtraMouseButtonBinding", 1) == 1;
