@@ -234,6 +234,7 @@ bool AutoResolution = false;
 bool FontScaling = false;
 float FontScalingFactor = 0;
 float FOVScale = 0.0f;
+bool DisableCameraShake = false;
 
 // Input
 bool RawMouseInput = false;

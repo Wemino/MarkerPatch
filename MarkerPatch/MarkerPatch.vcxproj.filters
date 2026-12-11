@@ -167,6 +167,9 @@
     <ClInclude Include="..\src\Features\Display\FOVScaling.cpp">
       <Filter>src\Features\Display</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\Features\Display\DisableCameraShake.cpp">
+      <Filter>src\Features\Display</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\Features\Input\RawMouseInput.cpp">
       <Filter>src\Features\Input</Filter>
     </ClInclude>

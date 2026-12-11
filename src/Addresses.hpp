@@ -244,6 +244,11 @@ enum class Addr
 	PairedAttackCoordinatorSM_PushCamera,
 	PoleCamera_Init,
 
+	// DisableCameraShake
+	ShakeCameraModifier_Update,
+	DrunkCameraModifier_Update,
+	RollCameraModifier_Update,
+
 	// RawMouseInput / AutoHideMouseCursor
 	ApplyControlConfiguration,
 	UpdateMenuCursor,
@@ -629,6 +634,11 @@ namespace Addresses
 		/* Sentient_SpawnObserverPoleCamera                           */ { 0xEB94B0, 0xEB9C00 },
 		/* PairedAttackCoordinatorSM_PushCamera                       */ { 0x10AA770, 0x10AAF30 },
 		/* PoleCamera_Init                                            */ { 0xF6C1F0, 0xF6C940 },
+
+		// DisableCameraShake
+		/* ShakeCameraModifier_Update                                 */ { 0xF5CAB0, 0xF5D200 },
+		/* DrunkCameraModifier_Update                                 */ { 0xF4EDB0, 0xF4F500 },
+		/* RollCameraModifier_Update                                  */ { 0xF5A470, 0xF5ABC0 },
 
 		// RawMouseInput / AutoHideMouseCursor
 		/* ApplyControlConfiguration                                  */ { 0x1096F20, 0x1097670 },

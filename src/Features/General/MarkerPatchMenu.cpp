@@ -204,6 +204,7 @@ static void OnGyroChanged(const MenuOption&)
 
 static const char* const ToggleNames[] = { "off", "on" };
 static const char* const AimAccelerationNames[] = { "on", "off" };
+static const char* const CameraShakeNames[] = { "on", "off" };
 static const char* const PlayStationButtonIconsNames[] = { "off", "on", "auto" };
 static const char* const AntiAliasingNames[] = { "off", "fxaa", "smaa", "ssaa", "smaa + ssaa" };
 static const int ShadowResolutions[] = { 1920, 2560, 3072, 4096 };
@@ -257,6 +258,7 @@ static MenuOption MiscOptions[] =
 {
 	{ "achievements", "General", "AchievementSupport", OptionType::Toggle, &AchievementSupport, 1, OptionApply::Restart, nullptr, ToggleNames },
 	{ "skip intro", "General", "SkipIntro", OptionType::Toggle, &SkipIntro, 0, OptionApply::NextLaunch, nullptr, ToggleNames },
+	{ "camera shake", "Display", "DisableCameraShake", OptionType::Toggle, &DisableCameraShake, 0, OptionApply::HookedAtLaunch, nullptr, CameraShakeNames },
 };
 
 static MenuPageInfo MenuPages[] =

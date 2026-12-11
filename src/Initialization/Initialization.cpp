@@ -65,6 +65,7 @@ static void ReadConfig()
 	FontScaling = IniHelper::ReadInteger("Display", "FontScaling", 1) == 1;
 	FontScalingFactor = IniHelper::ReadFloat("Display", "FontScalingFactor", 1.0f);
 	FOVScale = IniHelper::ReadFloat("Display", "FOVScale", 1.0f);
+	DisableCameraShake = IniHelper::ReadInteger("Display", "DisableCameraShake", 0) == 1;
 
 	// Input
 	RawMouseInput = IniHelper::ReadInteger("Input", "RawMouseInput", 1) == 1;
@@ -197,6 +198,7 @@ static void Init()
 	ApplyAutoResolution();
 	ApplyFontScaling();
 	ApplyFOVScaling();
+	ApplyDisableCameraShake();
 
 	// Input
 	ApplyRawMouseInput();

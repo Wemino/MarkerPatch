@@ -385,6 +385,10 @@ Skips the hacking minigame. Panels are hacked as soon as Isaac opens them, with 
 
 > **Note**: This is an optional feature, disabled by default. Set `SkipHackingMinigame = 1` in `MarkerPatch.ini` to enable it.
 
+## Disable Camera Shake
+
+An accessibility option for players sensitive to camera motion. Setting `DisableCameraShake = 1` in `MarkerPatch.ini` removes the camera shake of explosions, stomps, impacts, enemy attacks and scripted events.
+
 ## ASI Plugin Loading
 
 Loads `.asi` plugins from a `plugins` folder next to the game. Ignored when Ultimate ASI Loader is already loading them.

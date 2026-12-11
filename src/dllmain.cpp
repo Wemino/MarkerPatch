@@ -45,6 +45,7 @@
 #include "Features/Display/AutoResolution.cpp"
 #include "Features/Display/FontScaling.cpp"
 #include "Features/Display/FOVScaling.cpp"
+#include "Features/Display/DisableCameraShake.cpp"
 
 #include "Features/Input/DisableKeyboardHook.cpp"
 #include "Features/Input/ExtraMouseButtonBinding.cpp"

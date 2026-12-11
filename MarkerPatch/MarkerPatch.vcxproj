@@ -194,6 +194,7 @@
     <ClInclude Include="..\src\Features\Display\AutoResolution.cpp" />
     <ClInclude Include="..\src\Features\Display\FontScaling.cpp" />
     <ClInclude Include="..\src\Features\Display\FOVScaling.cpp" />
+    <ClInclude Include="..\src\Features\Display\DisableCameraShake.cpp" />
     <ClInclude Include="..\src\Features\Input\RawMouseInput.cpp" />
     <ClInclude Include="..\src\Features\Input\ExtraMouseButtonBinding.cpp" />
     <ClInclude Include="..\src\Features\Input\AutoHideMouseCursor.cpp" />
