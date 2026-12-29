@@ -174,6 +174,9 @@ enum class Addr
 	// IncreasedEntityPersistence
 	EnemyLifetimeManager_ResetPopLimit,
 	EnemyLifetimeManager_Ctor,
+	FunctionScheduler_ScheduleFunction_Generic,
+	HealthComponent_Ctor,
+	IMsgDataHandle_Unbind,
 
 	// IncreasedDecalPersistence
 	DecalVertexBuffer,
@@ -565,6 +568,9 @@ namespace Addresses
 		// IncreasedEntityPersistence
 		/* EnemyLifetimeManager_ResetPopLimit                         */ { 0x10034A0, 0x1003BF0 },
 		/* EnemyLifetimeManager_Ctor                                  */ { 0x1003230, 0x1003980 },
+		/* FunctionScheduler_ScheduleFunction_Generic                 */ { 0x81CA30, 0x81D0D0 },
+		/* HealthComponent_Ctor                                       */ { 0xF74300, 0xF74A50 },
+		/* IMsgDataHandle_Unbind                                      */ { 0x40E5E0, 0x40E600 },
 
 		// IncreasedDecalPersistence
 		/* DecalVertexBuffer                                          */ { 0x6F0762, 0x6F0E02 },
