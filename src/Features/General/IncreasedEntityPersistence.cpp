@@ -7,6 +7,7 @@
 // ==========================
 
 safetyhook::InlineHook EnemyLifetimeManager_ResetPopLimit;
+safetyhook::InlineHook EnemyLifetimeManager_Ctor;
 
 static int __fastcall EnemyLifetimeManager_ResetPopLimit_Hook(char* thisp, int, int bucketType, int size)
 {
@@ -29,23 +30,27 @@ static int __fastcall EnemyLifetimeManager_ResetPopLimit_Hook(char* thisp, int, 
 	return EnemyLifetimeManager_ResetPopLimit.thiscall<int>(thisp, bucketType, size);
 }
 
-static void ApplyIncreasedEntityPersistence()
+static char* __fastcall EnemyLifetimeManager_Ctor_Hook(char* thisp)
 {
-	if (!IncreasedEntityPersistence) return;
-
-	DWORD addr_EnemyLifetimeManager_Ctor = GetAddress(Addr::EnemyLifetimeManager_Ctor);
+	char* result = EnemyLifetimeManager_Ctor.thiscall<char*>(thisp);
 
 	if (IncreasedEntityPersistenceBodies != 0)
 	{
-		MemoryHelper::WriteMemory<uint8_t>(addr_EnemyLifetimeManager_Ctor + 0x34, IncreasedEntityPersistenceBodies);
-		MemoryHelper::WriteMemory<int>(addr_EnemyLifetimeManager_Ctor + 0x7A, IncreasedEntityPersistenceBodies);
+		EnemyLifetimeManager_ResetPopLimit.thiscall<int>(thisp, 0, IncreasedEntityPersistenceBodies); // CORPSE
 	}
 
 	if (IncreasedEntityPersistenceLimbs != 0)
 	{
-		MemoryHelper::WriteMemory<uint8_t>(addr_EnemyLifetimeManager_Ctor + 0x86, IncreasedEntityPersistenceLimbs);
-		MemoryHelper::WriteMemory<int>(addr_EnemyLifetimeManager_Ctor + 0x91, IncreasedEntityPersistenceLimbs);
+		EnemyLifetimeManager_ResetPopLimit.thiscall<int>(thisp, 1, IncreasedEntityPersistenceLimbs); // BODYPART
 	}
 
+	return result;
+}
+
+static void ApplyIncreasedEntityPersistence()
+{
+	if (!IncreasedEntityPersistence) return;
+
 	EnemyLifetimeManager_ResetPopLimit = HookHelper::CreateHook((void*)GetAddress(Addr::EnemyLifetimeManager_ResetPopLimit), &EnemyLifetimeManager_ResetPopLimit_Hook);
+	EnemyLifetimeManager_Ctor = HookHelper::CreateHook((void*)GetAddress(Addr::EnemyLifetimeManager_Ctor), &EnemyLifetimeManager_Ctor_Hook);
 }

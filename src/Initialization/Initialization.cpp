@@ -129,10 +129,8 @@ static void ReadConfig()
 	LooseFilePrefetchMB = std::clamp(LooseFilePrefetchMB, 0, 512);
 	StreamReadAheadMB = std::clamp(StreamReadAheadMB, 0, 64);
 	PlayStationButtonIcons = std::clamp(PlayStationButtonIcons, 0, 2);
-
-	// Set a maximum so that the game doesn't crash
-	IncreasedEntityPersistenceBodies = std::clamp(IncreasedEntityPersistenceBodies, 0, 35);
-	IncreasedEntityPersistenceLimbs = std::clamp(IncreasedEntityPersistenceLimbs, 0, 120);
+	IncreasedEntityPersistenceBodies = std::clamp(IncreasedEntityPersistenceBodies, 0, 1000);
+	IncreasedEntityPersistenceLimbs = std::clamp(IncreasedEntityPersistenceLimbs, 0, 1000);
 
 	// Init SDL variables
 	ControllerHelper::SetGyroEnabled(GyroEnabled);
