@@ -540,6 +540,16 @@ namespace CrashHandler
 		return INVALID_HANDLE_VALUE;
 	}
 
+	static BOOL CALLBACK OnMiniDump(PVOID, PMINIDUMP_CALLBACK_INPUT input, PMINIDUMP_CALLBACK_OUTPUT output)
+	{
+		if (input->CallbackType == ReadMemoryFailureCallback)
+		{
+			output->Status = S_OK;
+		}
+
+		return TRUE;
+	}
+
 	static bool WriteMiniDump(EXCEPTION_POINTERS* ep, const wchar_t* txtPath)
 	{
 		wchar_t dmpPath[MAX_PATH];
@@ -566,6 +576,10 @@ namespace CrashHandler
 		mei.ExceptionPointers = ep;
 		mei.ClientPointers = FALSE;
 
+		MINIDUMP_CALLBACK_INFORMATION mci;
+		mci.CallbackRoutine = OnMiniDump;
+		mci.CallbackParam = nullptr;
+
 		MINIDUMP_TYPE dumpType = (MINIDUMP_TYPE)(
 			MiniDumpWithPrivateReadWriteMemory |
 			MiniDumpWithDataSegs |
@@ -578,7 +592,7 @@ namespace CrashHandler
 
 		__try
 		{
-			ok = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file, dumpType, &mei, nullptr, nullptr);
+			ok = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file, dumpType, &mei, nullptr, &mci);
 		}
 		__except (EXCEPTION_EXECUTE_HANDLER)
 		{

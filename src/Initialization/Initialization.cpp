@@ -154,7 +154,7 @@ static void Init()
 
 	if (EnableCrashHandler)
 	{
-		CrashHandler::Install();
+		CrashHandler::Install(true, true);
 	}
 
 	// Fixes
