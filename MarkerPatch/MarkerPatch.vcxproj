@@ -135,6 +135,7 @@
   <ItemGroup>
     <ClInclude Include="..\include\AchievementOverlay.hpp" />
     <ClInclude Include="..\include\Controller.hpp" />
+    <ClInclude Include="..\include\CrashHandler.hpp" />
     <ClInclude Include="..\include\imgui\imconfig.h" />
     <ClInclude Include="..\include\imgui\imgui.h" />
     <ClInclude Include="..\include\imgui\imgui_impl_dx9.h" />

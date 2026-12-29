@@ -59,6 +59,7 @@ static void ReadConfig()
 	MarkerPatchMenu = IniHelper::ReadInteger("General", "MarkerPatchMenu", 1) == 1;
 	LoadASIPlugins = IniHelper::ReadInteger("General", "LoadASIPlugins", 1) == 1;
 	CheckLAAPatch = IniHelper::ReadInteger("General", "CheckLAAPatch", 0);
+	EnableCrashHandler = IniHelper::ReadInteger("General", "EnableCrashHandler", 1) == 1;
 
 	// Display
 	AutoResolution = IniHelper::ReadInteger("Display", "AutoResolution", 1) == 1;
@@ -149,6 +150,11 @@ static void Init()
 	if (CheckLAAPatch)
 	{
 		LAAPatcher::PerformLAAPatch(GetModuleHandleA(NULL), CheckLAAPatch != 2);
+	}
+
+	if (EnableCrashHandler)
+	{
+		CrashHandler::Install();
 	}
 
 	// Fixes

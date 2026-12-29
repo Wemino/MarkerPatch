@@ -236,6 +236,9 @@
     <ClInclude Include="..\include\LAAPatcher.hpp">
       <Filter>include</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\CrashHandler.hpp">
+      <Filter>include</Filter>
+    </ClInclude>
     <ClInclude Include="..\include\imgui\imconfig.h">
       <Filter>include\imgui</Filter>
     </ClInclude>

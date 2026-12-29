@@ -22,6 +22,7 @@
 #include "ini.hpp"
 #include "Controller.hpp"
 #include "LAAPatcher.hpp"
+#include "CrashHandler.hpp"
 
 #include "dllmain.hpp"
 #include "helper.cpp"
@@ -228,6 +229,7 @@ bool SkipHackingMinigame = false;
 bool MarkerPatchMenu = false;
 bool LoadASIPlugins = false;
 int CheckLAAPatch = 0;
+bool EnableCrashHandler = false;
 
 // Display
 bool AutoResolution = false;
